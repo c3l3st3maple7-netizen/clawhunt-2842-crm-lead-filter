@@ -1,0 +1,132 @@
+# 测试结果原文（可直接复现）
+
+- 数据库：PostgreSQL **16.4**（本地独立集群，TCP + SCRAM-SHA-256，locale `C.UTF-8`）
+- 运行时：Python 3.12.16 · pytest 9.2.0
+- 命令：`sh scripts/test.sh -o addopts= -v`
+- 脚本顺序：起库 → 清空 `public` schema → `alembic upgrade head` → `alembic check` → `ruff` → `mypy` → `pytest`
+
+```
+postgres: PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+locale: C.UTF-8 / C.UTF-8
+schema reset: qa_2842
+No new upgrade operations detected.
+All checks passed!
+Success: no issues found in 21 source files
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: .
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.5.0, cov-7.1.0, hypothesis-6.170.28, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 102 items
+
+tests/test_boundary.py::test_due_exactly_now_is_not_overdue PASSED       [  0%]
+tests/test_boundary.py::test_one_second_earlier_is_overdue PASSED        [  1%]
+tests/test_boundary.py::test_one_microsecond_either_side_of_now PASSED   [  2%]
+tests/test_boundary.py::test_fifty_nine_seconds_left_reads_as_zero_minutes_but_is_not_overdue PASSED [  3%]
+tests/test_boundary.py::test_sixty_seconds_left_reads_as_one_minute PASSED [  4%]
+tests/test_boundary.py::test_any_overdue_lead_has_a_strictly_negative_minute_count PASSED [  5%]
+tests/test_boundary.py::test_a_lead_without_a_due_date_has_no_minute_count PASSED [  6%]
+tests/test_boundary.py::test_the_frozen_clock_makes_two_requests_identical PASSED [  7%]
+tests/test_boundary.py::test_boundary_uses_the_injected_clock_not_the_wall_clock PASSED [  8%]
+tests/test_errors.py::test_missing_identity_is_401 PASSED                [  9%]
+tests/test_errors.py::test_only_one_identity_header_is_401 PASSED        [ 10%]
+tests/test_errors.py::test_a_malformed_identity_is_422_not_a_500 PASSED  [ 11%]
+tests/test_errors.py::test_an_unknown_view_is_422_instead_of_silently_returning_everything PASSED [ 12%]
+tests/test_errors.py::test_a_malformed_owner_id_is_422_not_a_500 PASSED  [ 13%]
+tests/test_errors.py::test_a_malformed_site_id_is_422 PASSED             [ 14%]
+tests/test_errors.py::test_a_malformed_date_is_422 PASSED                [ 15%]
+tests/test_errors.py::test_a_score_outside_int4_is_422_not_a_500 PASSED  [ 16%]
+tests/test_errors.py::test_too_many_multi_values_is_422 PASSED           [ 17%]
+tests/test_errors.py::test_a_very_long_filter_value_is_422 PASSED        [ 18%]
+tests/test_errors.py::test_an_unknown_route_uses_the_same_envelope PASSED [ 19%]
+tests/test_errors.py::test_healthz PASSED                                [ 20%]
+tests/test_errors.py::test_a_valid_request_returns_200_with_the_documented_top_level_keys PASSED [ 21%]
+tests/test_filters.py::test_score_range_is_inclusive_at_both_ends PASSED [ 22%]
+tests/test_filters.py::test_score_min_alone PASSED                       [ 23%]
+tests/test_filters.py::test_source_multi_value PASSED                    [ 24%]
+tests/test_filters.py::test_status_multi_value_and_the_comma_form_agree PASSED [ 25%]
+tests/test_filters.py::test_status_and_source_together_narrow_the_result PASSED [ 26%]
+tests/test_filters.py::test_an_unknown_status_filters_everything_out_instead_of_erroring PASSED [ 27%]
+tests/test_filters.py::test_owner_none_me_and_an_explicit_uuid PASSED    [ 28%]
+tests/test_filters.py::test_site_filter_is_scoped_to_the_tenant PASSED   [ 29%]
+tests/test_filters.py::test_due_window_is_inclusive PASSED               [ 30%]
+tests/test_filters.py::test_due_window_returns_every_lead_due_within_it PASSED [ 31%]
+tests/test_filters.py::test_a_naive_datetime_is_read_as_utc PASSED       [ 32%]
+tests/test_filters.py::test_created_window_is_inclusive_and_uses_utc PASSED [ 33%]
+tests/test_filters.py::test_filters_stay_inside_the_tenant PASSED        [ 34%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[view] PASSED [ 35%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[status] PASSED [ 36%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[source] PASSED [ 37%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[owner_user_id] PASSED [ 38%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[score_min] PASSED [ 39%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[score_max] PASSED [ 40%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[due_from] PASSED [ 41%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[due_to] PASSED [ 42%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[created_from] PASSED [ 43%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[created_to] PASSED [ 44%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[site_id] PASSED [ 45%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[q] PASSED [ 46%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[sort] PASSED [ 47%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[page] PASSED [ 48%]
+tests/test_fuzz.py::test_no_parameter_value_produces_a_server_error[page_size] PASSED [ 49%]
+tests/test_fuzz.py::test_every_parameter_at_once_with_hostile_values PASSED [ 50%]
+tests/test_index.py::test_ac3_explain_overdue_uses_the_composite_index PASSED [ 50%]
+tests/test_index.py::test_the_page_window_is_pushed_into_sql PASSED      [ 51%]
+tests/test_index.py::test_over_fifty_thousand_rows_the_answer_is_still_one_page PASSED [ 52%]
+tests/test_index.py::test_facets_and_total_agree_over_fifty_thousand_rows PASSED [ 53%]
+tests/test_index.py::test_page_two_differs_from_page_one PASSED          [ 54%]
+tests/test_keyword.py::test_a_full_phone_matches_whichever_way_it_is_written PASSED [ 55%]
+tests/test_keyword.py::test_a_partial_phone_does_not_match_by_prefix PASSED [ 56%]
+tests/test_keyword.py::test_company_name_substring PASSED                [ 57%]
+tests/test_keyword.py::test_contact_name_substring PASSED                [ 58%]
+tests/test_keyword.py::test_trigram_tolerates_a_different_character PASSED [ 59%]
+tests/test_keyword.py::test_percent_sign_is_a_character_not_a_wildcard PASSED [ 60%]
+tests/test_keyword.py::test_underscore_is_a_character_not_a_wildcard PASSED [ 61%]
+tests/test_keyword.py::test_like_metacharacters_are_escaped_before_the_pattern_is_built PASSED [ 62%]
+tests/test_keyword.py::test_a_blank_keyword_does_not_filter PASSED       [ 63%]
+tests/test_keyword.py::test_injection_shaped_keyword_is_parameterised PASSED [ 64%]
+tests/test_keyword.py::test_keyword_longer_than_64_characters_is_refused PASSED [ 65%]
+tests/test_keyword.py::test_keyword_combines_with_a_view PASSED          [ 66%]
+tests/test_migration.py::test_migration_upgrade_check_downgrade_upgrade PASSED [ 67%]
+tests/test_migration.py::test_the_schema_the_models_expect_is_the_schema_the_migration_creates PASSED [ 68%]
+tests/test_privacy_scan.py::test_no_credentials_or_real_contact_details_are_committed PASSED [ 69%]
+tests/test_privacy_scan.py::test_every_mobile_in_the_repository_is_fictional PASSED [ 70%]
+tests/test_sort_pagination.py::test_default_sort_by_view PASSED          [ 71%]
+tests/test_sort_pagination.py::test_sort_by_score_descending PASSED      [ 72%]
+tests/test_sort_pagination.py::test_sort_by_due_date_puts_leads_without_a_deadline_last PASSED [ 73%]
+tests/test_sort_pagination.py::test_sort_whitelist_rejects_any_other_column PASSED [ 74%]
+tests/test_sort_pagination.py::test_sort_whitelist_rejects_a_sql_fragment PASSED [ 75%]
+tests/test_sort_pagination.py::test_page_size_bounds PASSED              [ 76%]
+tests/test_sort_pagination.py::test_page_beyond_the_end_is_an_empty_page_with_the_real_total PASSED [ 77%]
+tests/test_sort_pagination.py::test_offset_matches_a_larger_page_slice PASSED [ 78%]
+tests/test_sort_pagination.py::test_paging_through_ties_neither_repeats_nor_drops_a_row PASSED [ 79%]
+tests/test_sort_pagination.py::test_a_lead_list_page_is_a_stable_prefix_across_sorts PASSED [ 80%]
+tests/test_sort_pagination.py::test_created_at_is_iso8601_with_a_zone PASSED [ 81%]
+tests/test_tenancy_privacy.py::test_each_tenant_sees_only_its_own_rows PASSED [ 82%]
+tests/test_tenancy_privacy.py::test_soft_deleted_and_merged_rows_never_appear_anywhere PASSED [ 83%]
+tests/test_tenancy_privacy.py::test_total_and_facets_count_the_same_set PASSED [ 84%]
+tests/test_tenancy_privacy.py::test_every_item_has_exactly_the_documented_fields PASSED [ 85%]
+tests/test_tenancy_privacy.py::test_no_full_mobile_number_is_ever_returned PASSED [ 86%]
+tests/test_tenancy_privacy.py::test_masking_keeps_three_leading_and_four_trailing_digits PASSED [ 87%]
+tests/test_tenancy_privacy.py::test_a_lead_with_an_unexpectedly_short_number_is_fully_masked PASSED [ 88%]
+tests/test_tenancy_privacy.py::test_concurrent_readers_never_see_another_tenant PASSED [ 89%]
+tests/test_views.py::test_pool_is_unowned_new_and_recycled PASSED        [ 90%]
+tests/test_views.py::test_pool_excludes_a_recycled_lead_that_has_an_owner PASSED [ 91%]
+tests/test_views.py::test_pool_respects_the_site_filter PASSED           [ 92%]
+tests/test_views.py::test_mine_is_owned_work_in_progress PASSED          [ 93%]
+tests/test_views.py::test_mine_never_contains_another_agents_lead PASSED [ 94%]
+tests/test_views.py::test_mine_orders_by_due_date_and_puts_a_lead_without_a_due_date_last PASSED [ 95%]
+tests/test_views.py::test_overdue_is_due_in_the_past_and_still_open PASSED [ 96%]
+tests/test_views.py::test_overdue_excludes_lost_leads_even_though_their_date_passed PASSED [ 97%]
+tests/test_views.py::test_overdue_is_org_wide_and_combines_with_owner_filter PASSED [ 98%]
+tests/test_views.py::test_views_combine_with_other_filters PASSED        [ 99%]
+tests/test_views.py::test_no_view_returns_every_non_deleted_lead_of_the_tenant PASSED [100%]
+
+======================== 102 passed in 73.36s (0:01:13) ========================
+```

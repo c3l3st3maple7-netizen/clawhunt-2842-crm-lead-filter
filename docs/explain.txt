@@ -1,0 +1,32 @@
+# 5 万条虚构线索（100 个租户）后 view=overdue 的 EXPLAIN
+
+- 生成命令：`python3 scripts/seed_50k.py`（脚本用 `COPY` 灌入 50,000 条，`ANALYZE` 后对**接口实际发送的 SQL**执行 `EXPLAIN (ANALYZE, BUFFERS)`）
+- 本文的 SQL 由 `app.leads.build_items_statement()` 编译得到，不是手写的近似查询；`LIMIT 20 OFFSET 0` 证明分页下推到数据库。
+
+```
+seeded 50000 rows across 100 tenants
+
+--- SQL the endpoint sends for view=overdue ---
+
+SELECT crm_lead.id, crm_lead.org_id, crm_lead.site_id, crm_lead.company_name, crm_lead.contact_name, crm_lead.mobile, crm_lead.source, crm_lead.initial_score, crm_lead.status, crm_lead.owner_user_id, crm_lead.follow_up_due_at, crm_lead.created_at, crm_lead.created_by, crm_lead.updated_at, crm_lead.deleted_at, crm_lead.merged_into_id, crm_lead.amount_fen 
+FROM crm_lead 
+WHERE crm_lead.org_id = 'a0000000-0000-4000-8000-000000000001' AND crm_lead.deleted_at IS NULL AND crm_lead.merged_into_id IS NULL AND crm_lead.follow_up_due_at IS NOT NULL AND crm_lead.follow_up_due_at < '2026-12-12 04:00:00+00:00' AND crm_lead.status IN ('assigned', 'contacting') ORDER BY crm_lead.follow_up_due_at ASC NULLS LAST, crm_lead.id ASC 
+ LIMIT 20 OFFSET 0
+
+--- EXPLAIN (ANALYZE, BUFFERS) ---
+
+Limit  (cost=12.63..12.63 rows=1 width=207) (actual time=0.072..0.075 rows=20 loops=1)
+  Buffers: shared hit=32
+  ->  Sort  (cost=12.63..12.63 rows=1 width=207) (actual time=0.071..0.072 rows=20 loops=1)
+        Sort Key: follow_up_due_at, id
+        Sort Method: quicksort  Memory: 31kB
+        Buffers: shared hit=32
+        ->  Index Scan using ix_lead_org_status_due on crm_lead  (cost=0.29..12.62 rows=1 width=207) (actual time=0.024..0.059 rows=25 loops=1)
+              Index Cond: ((org_id = 'a0000000-0000-4000-8000-000000000001'::uuid) AND ((status)::text = ANY ('{assigned,contacting}'::text[])) AND (follow_up_due_at IS NOT NULL) AND (follow_up_due_at < '2026-12-12 13:00:00+09'::timestamp with time zone))
+              Filter: ((deleted_at IS NULL) AND (merged_into_id IS NULL))
+              Buffers: shared hit=32
+Planning:
+  Buffers: shared hit=177
+Planning Time: 12.451 ms
+Execution Time: 0.099 ms
+```
